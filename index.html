@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CD Xeraco - Panel del Delegado</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon" style="font-size: 1.5rem;">⚽</div>
+                <div>
+                    <div class="logo-text">CD XERACO</div>
+                    <div class="logo-sub">DELEGADO</div>
+                </div>
+            </div>
+            <ul class="nav-list">
+                <li class="nav-item active"><a href="index.html">
+                    <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span class="nav-label">Dashboard</span>
+                </a></li>
+                <li class="nav-item"><a href="plantilla.html">
+                    <svg viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    <span class="nav-label">Plantilla</span>
+                </a></li>
+                <li class="nav-item"><a href="tactica.html">
+                    <svg viewBox="0 0 24 24"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                    <span class="nav-label">Táctica</span>
+                </a></li>
+                <li class="nav-item"><a href="partido.html">
+                    <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="nav-label">Partido</span>
+                </a></li>
+                <li class="nav-item"><a href="rankings.html">
+                    <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                    <span class="nav-label">Rankings</span>
+                </a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="backup-btn" onclick="CDXeracoState.exportData()">
+                    📁 <span class="backup-btn-text">Exportar Copia</span>
+                </button>
+                <button class="backup-btn" onclick="document.getElementById('import-file').click()">
+                    📥 <span class="backup-btn-text">Importar Copia</span>
+                </button>
+                <input type="file" id="import-file" style="display:none" accept=".json" onchange="importBackup(event)">
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">CD Xeraco</h1>
+                    <p class="page-subtitle">Panel general del Delegado de Equipo</p>
+                </div>
+                <div class="flex-gap-1">
+                    <a href="partido.html" class="btn btn-primary">⚽ Iniciar Partido</a>
+                </div>
+            </div>
+
+            <!-- SEASON METRICS -->
+            <div class="stats-grid">
+                <div class="glass-card stat-card">
+                    <span class="stat-label">Partidos Jugados</span>
+                    <div class="stat-value" id="stats-matches">0</div>
+                    <div class="stat-icon">📅</div>
+                </div>
+                <div class="glass-card stat-card goals">
+                    <span class="stat-label">Goles Marcados</span>
+                    <div class="stat-value" id="stats-goals">0</div>
+                    <div class="stat-icon">⚽</div>
+                </div>
+                <div class="glass-card stat-card assists">
+                    <span class="stat-label">Asistencias</span>
+                    <div class="stat-value" id="stats-assists">0</div>
+                    <div class="stat-icon">👟</div>
+                </div>
+                <div class="glass-card stat-card cards">
+                    <span class="stat-label">Tarjetas (A / R)</span>
+                    <div class="stat-value" id="stats-cards">0 / 0</div>
+                    <div class="stat-icon">🟨</div>
+                </div>
+            </div>
+
+            <div class="tactics-layout mt-2">
+                <!-- RECENT MATCHES -->
+                <div class="glass-card">
+                    <div class="flex-between" style="border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.75rem;">
+                        <h2 class="ranking-title">⚔️ Historial de Partidos</h2>
+                        <span class="page-subtitle" id="matches-count">0 partidos</span>
+                    </div>
+                    <div class="recent-matches-list" id="matches-list">
+                        <!-- Cargar dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- SQUAD HERO CARD -->
+                <div class="tactics-control-panel">
+                    <div class="glass-card" style="text-align: center; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2rem 1.5rem;">
+                        <div style="position: absolute; top: 10px; right: 10px; font-size: 1.5rem; color: var(--accent-yellow);">👑</div>
+                        <h3 class="kit-title" style="color: var(--accent-yellow);">JUGADOR ESTRELLA</h3>
+                        <p class="page-subtitle" style="font-size: 0.8rem; margin-top: -0.5rem;">Mayor producción ofensiva (Goles + Asistencias)</p>
+                        
+                        <div id="star-player-jersey" style="margin: 0.5rem 0;">
+                            <!-- Camiseta SVG dinámica -->
+                        </div>
+                        
+                        <div>
+                            <h2 class="page-title" id="star-player-name" style="font-size: 1.5rem; -webkit-text-fill-color: initial; color: var(--text-white); margin-bottom: 0.15rem;">Cargando...</h2>
+                            <div class="player-card-position Delantero" id="star-player-pos">DELANTERO</div>
+                        </div>
+
+                        <div class="detail-stats-grid" style="width: 100%; margin-top: 0.5rem;">
+                            <div class="detail-stat-box">
+                                <div class="detail-stat-val" id="star-player-goals">0</div>
+                                <div class="detail-stat-label">Goles</div>
+                            </div>
+                            <div class="detail-stat-box">
+                                <div class="detail-stat-val" id="star-player-assists">0</div>
+                                <div class="detail-stat-label">Asists</div>
+                            </div>
+                            <div class="detail-stat-box">
+                                <div class="detail-stat-val" id="star-player-minutes">0</div>
+                                <div class="detail-stat-label">Mins</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ENLACES RÁPIDOS -->
+                    <div class="glass-card">
+                        <h3 class="bench-pool-title" style="margin-bottom: 1rem;">⚡ Acceso Rápido</h3>
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <a href="plantilla.html" class="btn btn-secondary" style="justify-content: flex-start; text-decoration: none;">👥 Gestionar Plantilla</a>
+                            <a href="tactica.html" class="btn btn-secondary" style="justify-content: flex-start; text-decoration: none;">📋 Diseñar Tácticas</a>
+                            <a href="rankings.html" class="btn btn-secondary" style="justify-content: flex-start; text-decoration: none;">🏆 Ver Clasificaciones</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="state.js"></script>
+    <script>
+        // Importación de datos
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const success = CDXeracoState.importData(e.target.result);
+                    if (success) {
+                        alert("¡Copia de seguridad importada con éxito!");
+                        window.location.reload();
+                    } else {
+                        alert("Error al importar la copia. Verifica el formato del archivo.");
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDashboard();
+            
+            // Escuchar cambios de estado en otras pestañas
+            window.addEventListener('storage_state_changed', renderDashboard);
+        });
+
+        function renderDashboard() {
+            const state = CDXeracoState.getAppState();
+            
+            // 1. Estadísticas acumuladas
+            const totalMatches = state.matches.length;
+            document.getElementById('stats-matches').innerText = totalMatches;
+            document.getElementById('matches-count').innerText = `${totalMatches} partidos registrados`;
+            
+            let totalGoals = 0;
+            let totalAssists = 0;
+            let totalYellow = 0;
+            let totalRed = 0;
+
+            state.players.forEach(p => {
+                totalGoals += p.stats.goals;
+                totalAssists += p.stats.assists;
+                totalYellow += p.stats.yellowCards;
+                totalRed += p.stats.redCards;
+            });
+
+            document.getElementById('stats-goals').innerText = totalGoals;
+            document.getElementById('stats-assists').innerText = totalAssists;
+            document.getElementById('stats-cards').innerText = `${totalYellow} / ${totalRed}`;
+
+            // 2. Jugador Estrella (Goles + Asistencias)
+            let starPlayer = null;
+            let maxPoints = -1;
+
+            state.players.forEach(p => {
+                const pts = p.stats.goals + p.stats.assists;
+                if (pts > maxPoints || (pts === maxPoints && p.stats.minutes < (starPlayer ? starPlayer.stats.minutes : 99999))) {
+                    maxPoints = pts;
+                    starPlayer = p;
+                }
+            });
+
+            if (starPlayer && (starPlayer.stats.goals > 0 || starPlayer.stats.assists > 0)) {
+                document.getElementById('star-player-name').innerText = starPlayer.nickname;
+                document.getElementById('star-player-pos').innerText = starPlayer.position.toUpperCase();
+                document.getElementById('star-player-pos').className = `player-card-position ${starPlayer.position}`;
+                document.getElementById('star-player-goals').innerText = starPlayer.stats.goals;
+                document.getElementById('star-player-assists').innerText = starPlayer.stats.assists;
+                document.getElementById('star-player-minutes').innerText = starPlayer.stats.minutes;
+                
+                // Mostrar camiseta SVG
+                const isGK = starPlayer.position === 'Portero';
+                const kitType = isGK ? 'goalkeeper' : 'home';
+                document.getElementById('star-player-jersey').innerHTML = CDXeracoState.generateJerseySVG(kitType, starPlayer.number, starPlayer.nickname, 100);
+            } else if (state.players.length > 0) {
+                // Si no hay puntos, mostrar al jugador con más minutos
+                const topPlayer = [...state.players].sort((a,b) => b.stats.minutes - a.stats.minutes)[0];
+                document.getElementById('star-player-name').innerText = topPlayer.nickname;
+                document.getElementById('star-player-pos').innerText = topPlayer.position.toUpperCase();
+                document.getElementById('star-player-pos').className = `player-card-position ${topPlayer.position}`;
+                document.getElementById('star-player-goals').innerText = topPlayer.stats.goals;
+                document.getElementById('star-player-assists').innerText = topPlayer.stats.assists;
+                document.getElementById('star-player-minutes').innerText = topPlayer.stats.minutes;
+                
+                const isGK = topPlayer.position === 'Portero';
+                const kitType = isGK ? 'goalkeeper' : 'home';
+                document.getElementById('star-player-jersey').innerHTML = CDXeracoState.generateJerseySVG(kitType, topPlayer.number, topPlayer.nickname, 100);
+            } else {
+                document.getElementById('star-player-name').innerText = 'Ninguno';
+                document.getElementById('star-player-pos').innerText = 'SIN JUGADORES';
+                document.getElementById('star-player-jersey').innerHTML = '⚽';
+            }
+
+            // 3. Lista de partidos recientes
+            const listContainer = document.getElementById('matches-list');
+            listContainer.innerHTML = '';
+
+            if (state.matches.length === 0) {
+                listContainer.innerHTML = `<div class="empty-state-text">No hay partidos registrados esta temporada. ¡Inicia un partido arriba!</div>`;
+                return;
+            }
+
+            // Ordenar por fecha desc
+            const sortedMatches = [...state.matches].sort((a,b) => new Date(b.date) - new Date(a.date));
+
+            sortedMatches.forEach(match => {
+                const item = document.createElement('div');
+                item.className = 'match-history-item';
+                
+                let resultClass = 'draw';
+                if (match.goalsXeraco > match.goalsOpponent) resultClass = 'win';
+                else if (match.goalsXeraco < match.goalsOpponent) resultClass = 'loss';
+                
+                const formattedDate = new Date(match.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+
+                item.innerHTML = `
+                    <div class="match-hist-team xeraco">CD Xeraco</div>
+                    <div class="match-hist-score-capsule ${resultClass}">${match.goalsXeraco} - ${match.goalsOpponent}</div>
+                    <div class="match-hist-team">${match.opponent}</div>
+                    <div class="match-hist-meta">
+                        <div>${formattedDate}</div>
+                        <button class="match-hist-delete" onclick="removeMatch('${match.id}', event)" title="Eliminar partido y restar estadísticas">🗑️</button>
+                    </div>
+                `;
+                
+                listContainer.appendChild(item);
+            });
+        }
+
+        function removeMatch(id, event) {
+            event.stopPropagation();
+            if (confirm("¿Estás seguro de que quieres eliminar este partido? Las estadísticas asociadas a los jugadores se restarán de sus perfiles automáticamente.")) {
+                const deleted = CDXeracoState.deleteMatch(id);
+                if (deleted) {
+                    renderDashboard();
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CD Xeraco - Control de Partido</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon" style="font-size: 1.5rem;">⚽</div>
+                <div>
+                    <div class="logo-text">CD XERACO</div>
+                    <div class="logo-sub">DELEGADO</div>
+                </div>
+            </div>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="index.html">
+                    <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span class="nav-label">Dashboard</span>
+                </a></li>
+                <li class="nav-item"><a href="plantilla.html">
+                    <svg viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    <span class="nav-label">Plantilla</span>
+                </a></li>
+                <li class="nav-item"><a href="tactica.html">
+                    <svg viewBox="0 0 24 24"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                    <span class="nav-label">Táctica</span>
+                </a></li>
+                <li class="nav-item active"><a href="partido.html">
+                    <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="nav-label">Partido</span>
+                </a></li>
+                <li class="nav-item"><a href="rankings.html">
+                    <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                    <span class="nav-label">Rankings</span>
+                </a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="backup-btn" onclick="CDXeracoState.exportData()">
+                    📁 <span class="backup-btn-text">Exportar Copia</span>
+                </button>
+                <button class="backup-btn" onclick="document.getElementById('import-file').click()">
+                    📥 <span class="backup-btn-text">Importar Copia</span>
+                </button>
+                <input type="file" id="import-file" style="display:none" accept=".json" onchange="importBackup(event)">
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Control de Partido</h1>
+                    <p class="page-subtitle">Registra sustituciones, goles, asistencias y tarjetas en vivo o en modo post-partido rápido</p>
+                </div>
+            </div>
+
+            <!-- TABS DE MODO DE REGISTRO -->
+            <div style="display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.75rem;">
+                <button class="btn btn-secondary btn-sm" id="mode-live-btn" style="background: rgba(245, 158, 11, 0.1); border-color: var(--accent-yellow); color: var(--accent-yellow);" onclick="switchMode('live')">⏱️ Consola en Vivo (Tiempo Real)</button>
+                <button class="btn btn-secondary btn-sm" id="mode-fast-btn" onclick="switchMode('fast')">📝 Modo Rápido (Post-Partido)</button>
+            </div>
+
+            <!-- MODO 1: CONSOLA EN VIVO -->
+            <div class="match-layout" id="panel-live">
+                <!-- PANEL CENTRAL: MARCADOR Y EVENTOS -->
+                <div class="glass-card match-console-card">
+                    <!-- Configuración Inicial / Datos del Rival -->
+                    <div id="match-setup-zone" style="margin-bottom: 1.5rem;">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Nombre del Rival</label>
+                                <input type="text" id="setup-opponent" class="form-input" placeholder="Ej. Real Gandia" value="Rival FC">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Fecha del Partido</label>
+                                <input type="date" id="setup-date" class="form-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Marcador Visual -->
+                    <div class="match-header-scores">
+                        <div class="team-score-block">
+                            <span class="team-score-name">CD Xeraco</span>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <button class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.5rem;" onclick="adjustXeracoScore(-1)">-</button>
+                                <span class="team-score-val" id="score-xeraco">0</span>
+                                <button class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.5rem;" onclick="adjustXeracoScore(1)">+</button>
+                            </div>
+                        </div>
+                        <div class="match-vs-divider">VS</div>
+                        <div class="team-score-block">
+                            <span class="team-score-name" id="opponent-display-name">Rival FC</span>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <button class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.5rem;" onclick="adjustOpponentScore(-1)">-</button>
+                                <span class="team-score-val" id="score-opponent">0</span>
+                                <button class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.5rem;" onclick="adjustOpponentScore(1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CRONÓMETRO MANUAL -->
+                    <div class="match-timer-display" style="font-size: 1.15rem; margin: 1rem 0; padding: 0.75rem; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px dashed var(--border-card); color: var(--accent-yellow); font-family: var(--font-body); font-weight: normal; text-align: center; line-height: 1.4;">
+                        ⏱️ <b>Registro Pacífico y Manual</b><br>
+                        <span style="font-size: 0.85rem; color: var(--text-muted);">Añade goles, sustituciones o tarjetas a tu propio ritmo.</span>
+                    </div>
+
+                    <!-- HUB DE ACCIÓN DE EVENTOS -->
+                    <div class="match-action-hub" id="event-action-hub">
+                        <button class="match-action-btn goal" onclick="openEventModal('goal')">
+                            <span class="match-action-icon">⚽</span>
+                            <span>Anotar Gol</span>
+                        </button>
+                        <button class="match-action-btn sub" onclick="openEventModal('substitution')">
+                            <span class="match-action-icon">🔄</span>
+                            <span>Sustitución</span>
+                        </button>
+                        <button class="match-action-btn card" onclick="openEventModal('card')">
+                            <span class="match-action-icon">🟨</span>
+                            <span>Tarjeta / Sanción</span>
+                        </button>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; border-top: 1px solid var(--border-card); padding-top: 1.5rem; gap: 1rem; flex-wrap: wrap; width: 100%;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <label class="form-label" style="margin: 0; white-space: nowrap;">⏱️ Duración Total del Partido (mins):</label>
+                            <input type="number" id="match-duration" class="form-input" style="width: 80px; text-align: center; padding: 0.4rem; background-color: var(--bg-darker);" value="90" min="1" max="150">
+                        </div>
+                        <button class="btn btn-danger" id="finish-match-btn" onclick="finishLiveMatch()">🏁 Finalizar Partido y Guardar</button>
+                    </div>
+                </div>
+
+                <!-- PANEL LATERAL: TIMELINE Y CONVOCADOS -->
+                <div class="tactics-control-panel">
+                    <!-- TIMELINE EVENTOS -->
+                    <div class="glass-card match-timeline-card">
+                        <h3 class="bench-pool-title">📜 Sucesos del Partido</h3>
+                        <div class="timeline-list" id="match-timeline">
+                            <div class="empty-state-text">No hay sucesos registrados aún. Registra eventos arriba para verlos en la bitácora.</div>
+                        </div>
+                    </div>
+
+                    <!-- JUGADORES ACTIVOS EN CANCHA -->
+                    <div class="glass-card">
+                        <h3 class="bench-pool-title">🏃 En Cancha (11 Titulares)</h3>
+                        <div class="bench-pool-list" id="active-pitch-list" style="max-height: 250px;">
+                            <!-- Renderizado dinámico -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODO 2: REGISTRO POST-PARTIDO RÁPIDO -->
+            <div class="glass-card" id="panel-fast" style="display: none;">
+                <h2 class="ranking-title" style="margin-bottom: 1rem;">📝 Planilla de Registro Diferido</h2>
+                <p class="page-subtitle" style="margin-bottom: 1.5rem;">Utiliza este formulario si el partido ya finalizó y solo deseas vaciar las estadísticas globales de los jugadores de manera manual.</p>
+                
+                <form id="fast-match-form" onsubmit="saveFastMatch(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Nombre del Rival</label>
+                            <input type="text" id="fast-opponent" class="form-input" placeholder="Ej. CF Simat" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Fecha</label>
+                            <input type="date" id="fast-date" class="form-input" required>
+                        </div>
+                    </div>
+                    <div class="form-grid" style="margin-bottom: 1.5rem;">
+                        <div class="form-group">
+                            <label class="form-label">Goles CD Xeraco</label>
+                            <input type="number" id="fast-goals-xeraco" class="form-input" min="0" value="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Goles Rival</label>
+                            <input type="number" id="fast-goals-opponent" class="form-input" min="0" value="0" required>
+                        </div>
+                    </div>
+
+                    <h3 class="bench-pool-title" style="margin-bottom: 1rem;">📊 Estadísticas de la Plantilla en este Partido</h3>
+                    
+                    <div style="overflow-x: auto;">
+                        <table class="ranking-table" style="font-size: 0.9rem;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--border-card); padding: 0.5rem 0; display: flex; font-weight: bold; color: var(--text-muted);">
+                                    <th style="width: 50px; text-align: center;">Dorsal</th>
+                                    <th style="flex: 1; text-align: left; padding-left: 1rem;">Jugador</th>
+                                    <th style="width: 80px; text-align: center;">Minutos</th>
+                                    <th style="width: 80px; text-align: center;">Goles</th>
+                                    <th style="width: 80px; text-align: center;">Asist</th>
+                                    <th style="width: 80px; text-align: center;">Amarillas</th>
+                                    <th style="width: 80px; text-align: center;">Rojas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fast-players-table-body">
+                                <!-- Generado dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; margin-top: 2rem;">
+                        <button type="submit" class="btn btn-primary">💾 Guardar Registro de Partido</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: REGISTRAR SUCESO -->
+    <div class="modal-overlay" id="event-modal">
+        <div class="modal-container" style="max-width: 450px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="event-modal-title">Registrar Suceso</h3>
+                <button class="modal-close" onclick="closeEventModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="event-modal-body">
+                <!-- Cargar formulario de evento dinámicamente -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" onclick="closeEventModal()">Cancelar</button>
+                <button class="btn btn-primary btn-sm" onclick="confirmEvent()">Registrar Suceso</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="state.js"></script>
+    <script>
+        let matchMode = 'live';
+        let timerInterval = null;
+        let gameMinutes = 0;
+        let isTimerRunning = false;
+        let opponentScore = 0;
+        let xeracoScore = 0;
+        
+        // Estado del partido en vivo
+        let liveMatchEvents = [];
+        let livePitchPlayers = []; // IDs de los 11 jugadores en cancha
+        let liveBenchPlayers = []; // IDs de suplentes convocados
+        
+        // Registro de tiempos de juego { [playerId]: [{in: min, out: min}] }
+        let playerPlayIntervals = {};
+        
+        let currentModalEventType = null; // 'goal', 'substitution', 'card'
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const success = CDXeracoState.importData(e.target.result);
+                    if (success) {
+                        alert("¡Copia de seguridad importada con éxito!");
+                        window.location.reload();
+                    } else {
+                        alert("Error al importar la copia. Verifica el formato del archivo.");
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        // Switchear Modos
+        function switchMode(mode) {
+            matchMode = mode;
+            if (mode === 'live') {
+                document.getElementById('panel-live').style.display = 'grid';
+                document.getElementById('panel-fast').style.display = 'none';
+                
+                document.getElementById('mode-live-btn').style.background = 'rgba(245, 158, 11, 0.1)';
+                document.getElementById('mode-live-btn').style.borderColor = 'var(--accent-yellow)';
+                document.getElementById('mode-live-btn').style.color = 'var(--accent-yellow)';
+                
+                document.getElementById('mode-fast-btn').style.background = 'rgba(255, 255, 255, 0.08)';
+                document.getElementById('mode-fast-btn').style.borderColor = 'var(--border-card)';
+                document.getElementById('mode-fast-btn').style.color = 'var(--text-white)';
+            } else {
+                document.getElementById('panel-live').style.display = 'none';
+                document.getElementById('panel-fast').style.display = 'block';
+                
+                document.getElementById('mode-fast-btn').style.background = 'rgba(245, 158, 11, 0.1)';
+                document.getElementById('mode-fast-btn').style.borderColor = 'var(--accent-yellow)';
+                document.getElementById('mode-fast-btn').style.color = 'var(--accent-yellow)';
+                
+                document.getElementById('mode-live-btn').style.background = 'rgba(255, 255, 255, 0.08)';
+                document.getElementById('mode-live-btn').style.borderColor = 'var(--border-card)';
+                document.getElementById('mode-live-btn').style.color = 'var(--text-white)';
+                
+                renderFastModeTable();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set date picker a hoy
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('setup-date').value = today;
+            document.getElementById('fast-date').value = today;
+
+            // Escuchar cambios en el nombre del rival
+            document.getElementById('setup-opponent').addEventListener('input', (e) => {
+                document.getElementById('opponent-display-name').innerText = e.target.value || 'Rival FC';
+            });
+
+            initializeLiveSquad();
+        });
+
+        // 1. INICIALIZAR EL EQUIPO PARA EL PARTIDO EN VIVO
+        function initializeLiveSquad() {
+            const state = CDXeracoState.getAppState();
+            
+            // Cargar el 11 titular de la pizarra táctica activa
+            livePitchPlayers = [];
+            for (let posId in state.activeLineup.positions) {
+                const id = state.activeLineup.positions[posId];
+                if (id) livePitchPlayers.push(id);
+            }
+
+            // Los demás jugadores en la banca
+            liveBenchPlayers = [];
+            state.players.forEach(p => {
+                if (!livePitchPlayers.includes(p.id)) {
+                    liveBenchPlayers.push(p.id);
+                }
+            });
+
+            // Inicializar intervalos de juego
+            playerPlayIntervals = {};
+            livePitchPlayers.forEach(id => {
+                playerPlayIntervals[id] = [{ in: 0, out: null }];
+            });
+            liveBenchPlayers.forEach(id => {
+                playerPlayIntervals[id] = [];
+            });
+
+            renderActivePitchList();
+        }
+
+        function renderActivePitchList() {
+            const state = CDXeracoState.getAppState();
+            const list = document.getElementById('active-pitch-list');
+            list.innerHTML = '';
+
+            livePitchPlayers.forEach(id => {
+                const player = state.players.find(p => p.id === id);
+                if (player) {
+                    const item = document.createElement('div');
+                    item.className = 'bench-pool-item';
+                    item.style.padding = '0.4rem 0.75rem';
+                    item.innerHTML = `
+                        <div class="bench-item-dorsal" style="width:20px; height:20px; font-size:0.7rem;">${player.number}</div>
+                        <div class="bench-item-info">
+                            <span class="bench-item-name" style="font-size:0.8rem;">${player.nickname}</span>
+                            <span class="bench-item-pos" style="font-size:0.6rem; float:right;">${player.position}</span>
+                        </div>
+                    `;
+                    list.appendChild(item);
+                }
+            });
+        }
+
+        // 2. CONTROLES MANUALES DEL MARCADOR
+        function adjustXeracoScore(amount) {
+            xeracoScore = Math.max(0, xeracoScore + amount);
+            document.getElementById('score-xeraco').innerText = xeracoScore;
+        }
+
+        function adjustOpponentScore(amount) {
+            opponentScore = Math.max(0, opponentScore + amount);
+            document.getElementById('score-opponent').innerText = opponentScore;
+        }
+
+        // 3. SUCESOS EN VIVO (EVENT MODALS)
+        function openEventModal(type) {
+            currentModalEventType = type;
+            const overlay = document.getElementById('event-modal');
+            const title = document.getElementById('event-modal-title');
+            const body = document.getElementById('event-modal-body');
+            
+            const state = CDXeracoState.getAppState();
+            overlay.classList.add('active');
+
+            if (type === 'goal') {
+                title.innerText = '⚽ Registrar Anotación (Gol)';
+                
+                // Cargar selectores de anotador y asistente
+                let scorerOptions = '';
+                let assistantOptions = '<option value="">Ninguna Asistencia</option>';
+                
+                livePitchPlayers.forEach(id => {
+                    const p = state.players.find(player => player.id === id);
+                    if (p) {
+                        scorerOptions += `<option value="${p.id}">${p.nickname} (${p.number})</option>`;
+                        assistantOptions += `<option value="${p.id}">${p.nickname} (${p.number})</option>`;
+                    }
+                });
+
+                body.innerHTML = `
+                    <div class="form-group">
+                        <label class="form-label">Anotador (Goleador)</label>
+                        <select id="event-goal-scorer" class="form-input" style="background-color: var(--bg-darker)">
+                            ${scorerOptions}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Asistente (Pase de Gol)</label>
+                        <select id="event-goal-assistant" class="form-input" style="background-color: var(--bg-darker)">
+                            ${assistantOptions}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Minuto del Gol</label>
+                        <input type="number" id="event-goal-minute" class="form-input" placeholder="ej. 45" min="1" max="150" required>
+                    </div>
+                `;
+                setTimeout(() => document.getElementById('event-goal-minute').focus(), 50);
+            } else if (type === 'substitution') {
+                title.innerText = '🔄 Realizar Sustitución';
+                
+                let outOptions = '';
+                let inOptions = '';
+                
+                livePitchPlayers.forEach(id => {
+                    const p = state.players.find(player => player.id === id);
+                    if (p) outOptions += `<option value="${p.id}">${p.nickname} (${p.number}) - ${p.position}</option>`;
+                });
+
+                liveBenchPlayers.forEach(id => {
+                    const p = state.players.find(player => player.id === id);
+                    if (p) inOptions += `<option value="${p.id}">${p.nickname} (${p.number}) - ${p.position}</option>`;
+                });
+
+                if (liveBenchPlayers.length === 0) {
+                    body.innerHTML = `<div class="empty-state-text" style="color:var(--accent-red)">No tienes jugadores en la banca. Añade jugadores a la plantilla o convócalos como suplentes.</div>`;
+                    return;
+                }
+
+                body.innerHTML = `
+                    <div class="form-group">
+                        <label class="form-label">Sale del Campo (Out)</label>
+                        <select id="event-sub-out" class="form-input" style="background-color: var(--bg-darker)">
+                            ${outOptions}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Entra al Campo (In)</label>
+                        <select id="event-sub-in" class="form-input" style="background-color: var(--bg-darker)">
+                            ${inOptions}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Minuto de la Sustitución</label>
+                        <input type="number" id="event-sub-minute" class="form-input" placeholder="ej. 60" min="1" max="150" required>
+                    </div>
+                `;
+                setTimeout(() => document.getElementById('event-sub-minute').focus(), 50);
+            } else if (type === 'card') {
+                title.innerText = '🟨/🟥 Registrar Tarjeta';
+                
+                let playerOptions = '';
+                
+                // Se pueden sacar tarjetas a titulares o suplentes
+                const allConv = [...livePitchPlayers, ...liveBenchPlayers];
+                allConv.forEach(id => {
+                    const p = state.players.find(player => player.id === id);
+                    if (p) {
+                        const inGameText = livePitchPlayers.includes(p.id) ? 'Cancha' : 'Banquillo';
+                        playerOptions += `<option value="${p.id}">${p.nickname} (${p.number}) [${inGameText}]</option>`;
+                    }
+                });
+
+                body.innerHTML = `
+                    <div class="form-group">
+                        <label class="form-label">Jugador Sancionado</label>
+                        <select id="event-card-player" class="form-input" style="background-color: var(--bg-darker)">
+                            ${playerOptions}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Color de la Tarjeta</label>
+                        <select id="event-card-type" class="form-input" style="background-color: var(--bg-darker)">
+                            <option value="yellow">🟨 Amarilla</option>
+                            <option value="red">🟥 Roja</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Minuto de la Sanción</label>
+                        <input type="number" id="event-card-minute" class="form-input" placeholder="ej. 30" min="1" max="150" required>
+                    </div>
+                `;
+                setTimeout(() => document.getElementById('event-card-minute').focus(), 50);
+            }
+        }
+
+        function closeEventModal() {
+            document.getElementById('event-modal').classList.remove('active');
+        }
+
+        function confirmEvent() {
+            const state = CDXeracoState.getAppState();
+            
+            if (currentModalEventType === 'goal') {
+                const scorerId = document.getElementById('event-goal-scorer').value;
+                const assistantId = document.getElementById('event-goal-assistant').value;
+                const minVal = document.getElementById('event-goal-minute').value;
+
+                if (!minVal) {
+                    alert("Por favor, introduce el minuto del gol.");
+                    return;
+                }
+                const minute = parseInt(minVal);
+
+                const scorer = state.players.find(p => p.id === scorerId);
+                const assistant = assistantId ? state.players.find(p => p.id === assistantId) : null;
+                
+                liveMatchEvents.push({
+                    type: 'goal',
+                    minute,
+                    player: scorerId,
+                    assistant: assistantId || null,
+                    desc: `Gol de <b>${scorer.nickname}</b>` + (assistant ? ` (Asist. <b>${assistant.nickname}</b>)` : '')
+                });
+
+                // Aumentar marcador
+                xeracoScore++;
+                document.getElementById('score-xeraco').innerText = xeracoScore;
+
+            } else if (currentModalEventType === 'substitution') {
+                const outId = document.getElementById('event-sub-out').value;
+                const inId = document.getElementById('event-sub-in').value;
+                const minVal = document.getElementById('event-sub-minute').value;
+
+                if (!minVal) {
+                    alert("Por favor, introduce el minuto de la sustitución.");
+                    return;
+                }
+                const minute = parseInt(minVal);
+
+                if (outId === inId) {
+                    alert("Un jugador no puede sustituirse a sí mismo.");
+                    return;
+                }
+
+                const playerOut = state.players.find(p => p.id === outId);
+                const playerIn = state.players.find(p => p.id === inId);
+
+                // Registrar evento
+                liveMatchEvents.push({
+                    type: 'substitution',
+                    minute,
+                    playerOut: outId,
+                    playerIn: inId,
+                    desc: `🔄 <b>${playerIn.nickname}</b> entra por <b>${playerOut.nickname}</b>`
+                });
+
+                // Actualizar listas en cancha y banca
+                livePitchPlayers = livePitchPlayers.filter(id => id !== outId);
+                livePitchPlayers.push(inId);
+                
+                liveBenchPlayers = liveBenchPlayers.filter(id => id !== inId);
+                liveBenchPlayers.push(outId);
+
+                // Calcular intervalos de juego para minutos finales
+                playerPlayIntervals[outId].forEach(interval => {
+                    if (interval.out === null) interval.out = minute;
+                });
+                playerPlayIntervals[inId].push({ in: minute, out: null });
+
+                renderActivePitchList();
+
+            } else if (currentModalEventType === 'card') {
+                const playerId = document.getElementById('event-card-player').value;
+                const cardType = document.getElementById('event-card-type').value;
+                const minVal = document.getElementById('event-card-minute').value;
+
+                if (!minVal) {
+                    alert("Por favor, introduce el minuto de la tarjeta.");
+                    return;
+                }
+                const minute = parseInt(minVal);
+
+                const player = state.players.find(p => p.id === playerId);
+                const cardEmoji = cardType === 'yellow' ? '🟨' : '🟥';
+                const cardText = cardType === 'yellow' ? 'Amarilla' : 'Roja';
+
+                liveMatchEvents.push({
+                    type: 'card',
+                    cardType,
+                    minute,
+                    player: playerId,
+                    desc: `${cardEmoji} Tarjeta ${cardText} para <b>${player.nickname}</b>`
+                });
+            }
+
+            closeEventModal();
+            renderTimeline();
+        }
+
+        // 4. RENDER TIMELINE
+        function renderTimeline() {
+            const list = document.getElementById('match-timeline');
+            list.innerHTML = '';
+
+            if (liveMatchEvents.length === 0) {
+                list.innerHTML = `<div class="empty-state-text">No hay sucesos registrados aún. Registra eventos arriba para verlos en la bitácora.</div>`;
+                return;
+            }
+
+            // Ordenar por minuto de menor a mayor
+            const sortedEvents = [...liveMatchEvents].sort((a,b) => a.minute - b.minute);
+
+            sortedEvents.forEach((ev, index) => {
+                const item = document.createElement('div');
+                item.className = `timeline-event-item ${ev.type}`;
+                
+                let icon = '⚽';
+                if (ev.type === 'substitution') icon = '🔄';
+                if (ev.type === 'card') icon = ev.cardType === 'yellow' ? '🟨' : '🟥';
+
+                item.innerHTML = `
+                    <span class="timeline-event-min">${ev.minute}'</span>
+                    <span class="timeline-event-desc">${ev.desc}</span>
+                    <button class="timeline-event-delete" onclick="removeLiveEvent(${index})" title="Eliminar suceso">🗑️</button>
+                `;
+                
+                list.appendChild(item);
+            });
+        }
+
+        function removeLiveEvent(idx) {
+            const ev = liveMatchEvents[idx];
+            if (ev.type === 'goal') {
+                xeracoScore = Math.max(0, xeracoScore - 1);
+                document.getElementById('score-xeraco').innerText = xeracoScore;
+            }
+            
+            // Si es una sustitución, revertir el cambio
+            if (ev.type === 'substitution') {
+                const outId = ev.playerOut;
+                const inId = ev.playerIn;
+                const min = ev.minute;
+
+                // Regresar el titular a la cancha
+                livePitchPlayers = livePitchPlayers.filter(id => id !== inId);
+                livePitchPlayers.push(outId);
+
+                // Regresar el suplente a la banca
+                liveBenchPlayers = liveBenchPlayers.filter(id => id !== outId);
+                liveBenchPlayers.push(inId);
+
+                // Corregir intervalos de juego (eliminar el último)
+                playerPlayIntervals[outId].forEach(interval => {
+                    if (interval.out === min) interval.out = null;
+                });
+                playerPlayIntervals[inId] = playerPlayIntervals[inId].filter(interval => !(interval.in === min && interval.out === null));
+
+                renderActivePitchList();
+            }
+
+            liveMatchEvents.splice(idx, 1);
+            renderTimeline();
+        }
+
+        // 5. GUARDAR EL PARTIDO EN VIVO
+        function finishLiveMatch() {
+            const opponent = document.getElementById('setup-opponent').value.trim() || 'Rival FC';
+            const date = document.getElementById('setup-date').value || new Date().toISOString().split('T')[0];
+            const finalGameMinute = parseInt(document.getElementById('match-duration').value) || 90;
+
+            if (!confirm(`¿Deseas dar por finalizado el partido contra ${opponent} con resultado de CD Xeraco ${xeracoScore} - ${opponentScore} ${opponent}? Se calcularán los minutos y estadísticas de los jugadores en base a ${finalGameMinute} minutos de juego.`)) {
+                return;
+            }
+
+            // Cerrar intervalos de juego para todos los jugadores que terminaron en cancha
+            livePitchPlayers.forEach(id => {
+                playerPlayIntervals[id].forEach(interval => {
+                    if (interval.out === null) interval.out = finalGameMinute;
+                });
+            });
+
+            // Calcular minutos totales de cada jugador en base a sus intervalos
+            const playerMinutes = {};
+            const state = CDXeracoState.getAppState();
+            
+            state.players.forEach(p => {
+                let mins = 0;
+                const intervals = playerPlayIntervals[p.id] || [];
+                intervals.forEach(interval => {
+                    const outMin = interval.out !== null ? interval.out : finalGameMinute;
+                    mins += (outMin - interval.in);
+                });
+                playerMinutes[p.id] = mins;
+            });
+
+            // Guardar en la base de datos
+            const allMatchPlayers = [...new Set([...Object.keys(playerMinutes).filter(id => playerMinutes[id] > 0)])];
+            
+            CDXeracoState.addMatch({
+                opponent,
+                date,
+                goalsXeraco: xeracoScore,
+                goalsOpponent: opponentScore,
+                lineup: allMatchPlayers,
+                events: liveMatchEvents,
+                playerMinutes
+            });
+
+            alert("¡Partido guardado con éxito! Redireccionando a Clasificaciones...");
+            window.location.href = 'rankings.html';
+        }
+
+        // ==========================================
+        // MODO 2: RÁPIDO (DIFERIDO) FORMULARIO
+        // ==========================================
+        function renderFastModeTable() {
+            const state = CDXeracoState.getAppState();
+            const body = document.getElementById('fast-players-table-body');
+            body.innerHTML = '';
+
+            state.players.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.className = 'ranking-tr';
+                tr.style.padding = '0.5rem';
+
+                tr.innerHTML = `
+                    <td style="width: 50px; text-align: center; font-family:var(--font-heading); font-weight:700;">${p.number}</td>
+                    <td style="flex: 1; text-align: left; padding-left: 1rem; font-family:var(--font-heading); font-weight:600;">
+                        ${p.nickname}
+                        <span class="page-subtitle" style="font-size:0.65rem; margin-left:0.5rem; text-transform:uppercase;">${p.position}</span>
+                    </td>
+                    <td style="width: 80px; text-align: center;">
+                        <input type="number" id="fast-min-${p.id}" class="form-input" style="padding:0.25rem 0.5rem; text-align:center;" min="0" max="120" value="0">
+                    </td>
+                    <td style="width: 80px; text-align: center;">
+                        <input type="number" id="fast-goals-${p.id}" class="form-input" style="padding:0.25rem 0.5rem; text-align:center;" min="0" value="0">
+                    </td>
+                    <td style="width: 80px; text-align: center;">
+                        <input type="number" id="fast-assists-${p.id}" class="form-input" style="padding:0.25rem 0.5rem; text-align:center;" min="0" value="0">
+                    </td>
+                    <td style="width: 80px; text-align: center;">
+                        <input type="checkbox" id="fast-yellow-${p.id}" style="width:18px; height:18px; accent-color:var(--accent-yellow);">
+                    </td>
+                    <td style="width: 80px; text-align: center;">
+                        <input type="checkbox" id="fast-red-${p.id}" style="width:18px; height:18px; accent-color:var(--accent-red);">
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        function saveFastMatch(event) {
+            event.preventDefault();
+            const opponent = document.getElementById('fast-opponent').value.trim();
+            const date = document.getElementById('fast-date').value;
+            const goalsXeraco = parseInt(document.getElementById('fast-goals-xeraco').value) || 0;
+            const goalsOpponent = parseInt(document.getElementById('fast-goals-opponent').value) || 0;
+
+            const state = CDXeracoState.getAppState();
+            const playerMinutes = {};
+            const events = [];
+
+            // Sumadores para corroborar consistencia
+            let totalGolesIngresados = 0;
+
+            state.players.forEach(p => {
+                const mins = parseInt(document.getElementById(`fast-min-${p.id}`).value) || 0;
+                const goals = parseInt(document.getElementById(`fast-goals-${p.id}`).value) || 0;
+                const assists = parseInt(document.getElementById(`fast-assists-${p.id}`).value) || 0;
+                const yellow = document.getElementById(`fast-yellow-${p.id}`).checked;
+                const red = document.getElementById(`fast-red-${p.id}`).checked;
+
+                if (mins > 0) {
+                    playerMinutes[p.id] = mins;
+                }
+
+                // Generar los eventos para la bitácora
+                for (let i = 0; i < goals; i++) {
+                    events.push({
+                        type: 'goal',
+                        minute: 45, // Minuto ficticio
+                        player: p.id,
+                        assistant: null
+                    });
+                    totalGolesIngresados++;
+                }
+
+                // Las asistencias de modo diferido se guardan agregadas pero para la bitácora no tienen asignado un gol exacto.
+                for (let i = 0; i < assists; i++) {
+                    events.push({
+                        type: 'assist_fast_mode',
+                        minute: 45,
+                        player: p.id
+                    });
+                }
+
+                if (yellow) {
+                    events.push({
+                        type: 'card',
+                        cardType: 'yellow',
+                        minute: 45,
+                        player: p.id
+                    });
+                }
+
+                if (red) {
+                    events.push({
+                        type: 'card',
+                        cardType: 'red',
+                        minute: 45,
+                        player: p.id
+                    });
+                }
+            });
+
+            // Advertencia si la suma de goles ingresados no coincide con el marcador
+            if (totalGolesIngresados !== goalsXeraco) {
+                if (!confirm(`El marcador indica ${goalsXeraco} goles a favor del CD Xeraco, pero has asignado ${totalGolesIngresados} goles en la tabla de jugadores. ¿Deseas guardar el partido con esta discrepancia?`)) {
+                    return;
+                }
+            }
+
+            const allMatchPlayers = Object.keys(playerMinutes);
+
+            CDXeracoState.addMatch({
+                opponent,
+                date,
+                goalsXeraco,
+                goalsOpponent,
+                lineup: allMatchPlayers,
+                events,
+                playerMinutes
+            });
+
+            alert("¡Partido registrado con éxito! Redireccionando a Clasificaciones...");
+            window.location.href = 'rankings.html';
+        }
+    </script>
+</body>
+</html>

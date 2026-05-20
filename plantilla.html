@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CD Xeraco - Plantilla y Equipaciones</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon" style="font-size: 1.5rem;">⚽</div>
+                <div>
+                    <div class="logo-text">CD XERACO</div>
+                    <div class="logo-sub">DELEGADO</div>
+                </div>
+            </div>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="index.html">
+                    <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span class="nav-label">Dashboard</span>
+                </a></li>
+                <li class="nav-item active"><a href="plantilla.html">
+                    <svg viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    <span class="nav-label">Plantilla</span>
+                </a></li>
+                <li class="nav-item"><a href="tactica.html">
+                    <svg viewBox="0 0 24 24"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                    <span class="nav-label">Táctica</span>
+                </a></li>
+                <li class="nav-item"><a href="partido.html">
+                    <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="nav-label">Partido</span>
+                </a></li>
+                <li class="nav-item"><a href="rankings.html">
+                    <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                    <span class="nav-label">Rankings</span>
+                </a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="backup-btn" onclick="CDXeracoState.exportData()">
+                    📁 <span class="backup-btn-text">Exportar Copia</span>
+                </button>
+                <button class="backup-btn" onclick="document.getElementById('import-file').click()">
+                    📥 <span class="backup-btn-text">Importar Copia</span>
+                </button>
+                <input type="file" id="import-file" style="display:none" accept=".json" onchange="importBackup(event)">
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Gestión de Plantilla</h1>
+                    <p class="page-subtitle">Administra los jugadores, perfiles y las equipaciones oficiales del CD Xeraco</p>
+                </div>
+            </div>
+
+            <!-- TABS O SECCIONES: PLANTILLA / EQUIPACIONES -->
+            <div style="display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.75rem;">
+                <button class="btn btn-secondary btn-sm" id="tab-plantilla-btn" style="background: rgba(245, 158, 11, 0.1); border-color: var(--accent-yellow); color: var(--accent-yellow);" onclick="switchTab('plantilla')">👥 Plantilla de Jugadores</button>
+                <button class="btn btn-secondary btn-sm" id="tab-equipacion-btn" onclick="switchTab('equipacion')">👕 Equipaciones Oficiales</button>
+            </div>
+
+            <!-- TAB 1: PLANTILLA -->
+            <section id="tab-plantilla">
+                <div class="action-bar">
+                    <div class="search-input-wrapper">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="search-player" class="search-input" placeholder="Buscar jugador por nombre o posición..." oninput="filterPlayers()">
+                    </div>
+                    <button class="btn btn-primary" onclick="openAddModal()">👤 Añadir Jugador</button>
+                </div>
+
+                <div class="squad-grid" id="squad-container">
+                    <!-- Cargar dinámicamente -->
+                </div>
+            </section>
+
+            <!-- TAB 2: EQUIPACIONES -->
+            <section id="tab-equipacion" style="display: none;">
+                <div class="glass-card">
+                    <h2 class="ranking-title">🎨 Diseñador de Equipaciones Oficiales</h2>
+                    <p class="page-subtitle" style="margin-bottom: 1.5rem;">Personaliza los colores y tramas que se utilizarán en la pizarra táctica y fichas de la plantilla del CD Xeraco.</p>
+                    
+                    <div class="kits-layout" id="kits-customizer-container">
+                        <!-- Renderizado dinámico de equipaciones -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: AÑADIR JUGADOR -->
+    <div class="modal-overlay" id="add-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">👤 Registrar Nuevo Jugador</h3>
+                <button class="modal-close" onclick="closeAddModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-player-form" onsubmit="saveNewPlayer(event)">
+                    <div class="form-group">
+                        <label class="form-label">Nombre Completo</label>
+                        <input type="text" id="add-player-name" class="form-input" placeholder="Ej. Juan Pérez" required>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Apodo / Camiseta</label>
+                            <input type="text" id="add-player-nickname" class="form-input" placeholder="Ej. Juanito" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Dorsal</label>
+                            <input type="number" id="add-player-number" class="form-input" min="1" max="99" placeholder="Ej. 10" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Posición Principal</label>
+                        <select id="add-player-position" class="form-input" style="background-color: var(--bg-darker)">
+                            <option value="Portero">Portero</option>
+                            <option value="Defensa">Defensa</option>
+                            <option value="Centrocampista" selected>Centrocampista</option>
+                            <option value="Delantero">Delantero</option>
+                        </select>
+                    </div>
+                    
+                    <!-- FOTO DE PERFIL / AVATAR -->
+                    <div class="form-group">
+                        <label class="form-label">Foto de Perfil (Opcional)</label>
+                        <div class="file-upload-zone" onclick="document.getElementById('add-player-file').click()">
+                            <span>📷 Subir Imagen</span>
+                            <span class="page-subtitle" style="font-size: 0.75rem;">Haz clic para seleccionar un archivo JPG/PNG</span>
+                            <img id="add-preview-img" class="file-upload-preview">
+                        </div>
+                        <input type="file" id="add-player-file" style="display:none" accept="image/*" onchange="previewImage(event)">
+                    </div>
+
+                    <div class="modal-footer" style="padding: 1rem 0 0 0; border: none;">
+                        <button type="button" class="btn btn-secondary" onclick="closeAddModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Registrar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: DETALLE DEL JUGADOR -->
+    <div class="modal-overlay" id="detail-modal">
+        <div class="modal-container" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="detail-title">Ficha de Jugador</h3>
+                <button class="modal-close" onclick="closeDetailModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="detail-modal-body">
+                <!-- Cargar dinámicamente -->
+            </div>
+            <div class="modal-footer" id="detail-modal-footer">
+                <!-- Botón eliminar -->
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="state.js"></script>
+    <script>
+        let currentTab = 'plantilla';
+        let uploadedPhotoBase64 = null;
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const success = CDXeracoState.importData(e.target.result);
+                    if (success) {
+                        alert("¡Copia de seguridad importada con éxito!");
+                        window.location.reload();
+                    } else {
+                        alert("Error al importar la copia. Verifica el formato del archivo.");
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        // Switchear Pestañas
+        function switchTab(tab) {
+            currentTab = tab;
+            if (tab === 'plantilla') {
+                document.getElementById('tab-plantilla').style.display = 'block';
+                document.getElementById('tab-equipacion').style.display = 'none';
+                
+                document.getElementById('tab-plantilla-btn').style.background = 'rgba(245, 158, 11, 0.1)';
+                document.getElementById('tab-plantilla-btn').style.borderColor = 'var(--accent-yellow)';
+                document.getElementById('tab-plantilla-btn').style.color = 'var(--accent-yellow)';
+                
+                document.getElementById('tab-equipacion-btn').style.background = 'rgba(255, 255, 255, 0.08)';
+                document.getElementById('tab-equipacion-btn').style.borderColor = 'var(--border-card)';
+                document.getElementById('tab-equipacion-btn').style.color = 'var(--text-white)';
+                
+                renderSquad();
+            } else {
+                document.getElementById('tab-plantilla').style.display = 'none';
+                document.getElementById('tab-equipacion').style.display = 'block';
+                
+                document.getElementById('tab-equipacion-btn').style.background = 'rgba(245, 158, 11, 0.1)';
+                document.getElementById('tab-equipacion-btn').style.borderColor = 'var(--accent-yellow)';
+                document.getElementById('tab-equipacion-btn').style.color = 'var(--accent-yellow)';
+                
+                document.getElementById('tab-plantilla-btn').style.background = 'rgba(255, 255, 255, 0.08)';
+                document.getElementById('tab-plantilla-btn').style.borderColor = 'var(--border-card)';
+                document.getElementById('tab-plantilla-btn').style.color = 'var(--text-white)';
+                
+                renderKits();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSquad();
+            window.addEventListener('storage_state_changed', () => {
+                if (currentTab === 'plantilla') renderSquad();
+                else renderKits();
+            });
+        });
+
+        // 1. RENDERIZAR SQUAD
+        function renderSquad() {
+            const state = CDXeracoState.getAppState();
+            const container = document.getElementById('squad-container');
+            container.innerHTML = '';
+
+            if (state.players.length === 0) {
+                container.innerHTML = `<div class="empty-state-text" style="grid-column: 1/-1;">No hay jugadores inscritos en la plantilla. Añade uno con el botón superior.</div>`;
+                return;
+            }
+
+            state.players.forEach(player => {
+                const card = document.createElement('div');
+                card.className = 'glass-card player-card';
+                card.onclick = () => openDetailModal(player.id);
+                
+                const initial = player.nickname ? player.nickname.charAt(0) : '?';
+                
+                let photoHTML = `<div class="player-avatar-placeholder">${initial}</div>`;
+                if (player.photo) {
+                    photoHTML = `<img src="${player.photo}" class="player-photo" alt="${player.name}">`;
+                }
+
+                card.innerHTML = `
+                    <div class="player-card-bg-decoration">${player.number}</div>
+                    <div class="player-header">
+                        <div class="player-photo-wrapper">
+                            ${photoHTML}
+                            <span class="player-dorsal-badge">${player.number}</span>
+                        </div>
+                        <div class="player-info">
+                            <h3 class="player-card-name">${player.nickname}</h3>
+                            <span class="player-card-position ${player.position}">${player.position}</span>
+                        </div>
+                    </div>
+                    <div class="player-stats-summary">
+                        <div class="summary-stat-item">
+                            <span class="summary-stat-label">Goles</span>
+                            <span class="summary-stat-val" style="color: var(--accent-green)">${player.stats.goals}</span>
+                        </div>
+                        <div class="summary-stat-item">
+                            <span class="summary-stat-label">Asist</span>
+                            <span class="summary-stat-val" style="color: var(--accent-blue)">${player.stats.assists}</span>
+                        </div>
+                        <div class="summary-stat-item">
+                            <span class="summary-stat-label">Mins</span>
+                            <span class="summary-stat-val">${player.stats.minutes}'</span>
+                        </div>
+                        <div class="summary-stat-item">
+                            <span class="summary-stat-label">Tarj</span>
+                            <span class="summary-stat-val" style="color: var(--accent-red)">${player.stats.yellowCards}/${player.stats.redCards}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // BUSCADOR / FILTRAR JUGADORES
+        function filterPlayers() {
+            const query = document.getElementById('search-player').value.toLowerCase();
+            const cards = document.querySelectorAll('.player-card');
+
+            cards.forEach(card => {
+                const name = card.querySelector('.player-card-name').innerText.toLowerCase();
+                const pos = card.querySelector('.player-card-position').innerText.toLowerCase();
+                
+                if (name.includes(query) || pos.includes(query)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // 2. MODAL AÑADIR JUGADOR
+        function openAddModal() {
+            document.getElementById('add-modal').classList.add('active');
+            uploadedPhotoBase64 = null;
+            document.getElementById('add-preview-img').style.display = 'none';
+            document.getElementById('add-player-form').reset();
+        }
+
+        function closeAddModal() {
+            document.getElementById('add-modal').classList.remove('active');
+        }
+
+        // Convertir imagen a Base64 para persistirla
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedPhotoBase64 = e.target.result;
+                    const img = document.getElementById('add-preview-img');
+                    img.src = uploadedPhotoBase64;
+                    img.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function saveNewPlayer(event) {
+            event.preventDefault();
+            const name = document.getElementById('add-player-name').value;
+            const nickname = document.getElementById('add-player-nickname').value;
+            const number = parseInt(document.getElementById('add-player-number').value);
+            const position = document.getElementById('add-player-position').value;
+            
+            // Verificar dorsal duplicado
+            const state = CDXeracoState.getAppState();
+            const dorsalExists = state.players.some(p => p.number === number);
+            if (dorsalExists) {
+                if (!confirm(`¡Cuidado! El dorsal ${number} ya está asignado a otro jugador. ¿Quieres continuar con dorsales duplicados?`)) {
+                    return;
+                }
+            }
+
+            CDXeracoState.addPlayer({
+                name,
+                nickname,
+                number,
+                position,
+                photo: uploadedPhotoBase64
+            });
+
+            closeAddModal();
+            renderSquad();
+        }
+
+        // 3. MODAL DETALLE JUGADOR
+        function openDetailModal(id) {
+            const state = CDXeracoState.getAppState();
+            const player = state.players.find(p => p.id === id);
+            if (!player) return;
+
+            document.getElementById('detail-modal').classList.add('active');
+            document.getElementById('detail-title').innerText = `${player.name} (${player.number})`;
+
+            const body = document.getElementById('detail-modal-body');
+            const footer = document.getElementById('detail-modal-footer');
+            
+            const initial = player.nickname.charAt(0);
+            let photoHTML = `<div class="player-avatar-placeholder" style="font-size: 4rem;">${initial}</div>`;
+            if (player.photo) {
+                photoHTML = `<img src="${player.photo}" class="detail-avatar" alt="${player.name}">`;
+            }
+
+            // Historial de partidos HTML
+            let historyHTML = '';
+            if (player.matchesHistory.length === 0) {
+                historyHTML = `<div class="empty-state-text">No ha disputado partidos oficiales esta temporada.</div>`;
+            } else {
+                player.matchesHistory.forEach(hist => {
+                    const formattedDate = new Date(hist.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+                    let eventsInGame = [];
+                    if (hist.goals > 0) eventsInGame.push(`⚽ ${hist.goals}`);
+                    if (hist.assists > 0) eventsInGame.push(`👟 ${hist.assists}`);
+                    if (hist.yellowCards > 0) eventsInGame.push(`🟨`);
+                    if (hist.redCards > 0) eventsInGame.push(`🟥`);
+
+                    const eventsStr = eventsInGame.length > 0 ? `(${eventsInGame.join(', ')})` : '';
+
+                    historyHTML += `
+                        <div class="history-item">
+                            <div>
+                                <span style="font-weight:700;">Xeraco ${hist.goalsXeraco}-${hist.goalsOpponent} ${hist.opponent}</span>
+                                <span class="page-subtitle" style="font-size:0.75rem; margin-left:0.5rem;">${formattedDate}</span>
+                            </div>
+                            <div style="font-weight:600;">
+                                ${hist.minutesPlayed}' ${eventsStr}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            body.innerHTML = `
+                <div class="detail-grid">
+                    <div class="detail-avatar-wrapper">
+                        ${photoHTML}
+                    </div>
+                    <div>
+                        <div style="margin-bottom:0.75rem;">
+                            <span class="player-card-position ${player.position}" style="font-size:0.85rem; font-weight:800;">${player.position.toUpperCase()}</span>
+                            <h2 style="font-family:var(--font-heading); font-weight:700; font-size:1.6rem; color:var(--text-white); margin-top:0.25rem;">${player.name}</h2>
+                            <p class="page-subtitle">Apodo: <b>${player.nickname}</b> | Dorsal: <b>${player.number}</b></p>
+                        </div>
+                        <div class="detail-stats-grid">
+                            <div class="detail-stat-box">
+                                <div class="detail-stat-val" style="color: var(--accent-green);">${player.stats.goals}</div>
+                                <div class="detail-stat-label">Goles</div>
+                            </div>
+                            <div class="detail-stat-box">
+                                <div class="detail-stat-val" style="color: var(--accent-blue);">${player.stats.assists}</div>
+                                <div class="detail-stat-label">Asist</div>
+                            </div>
+                            <div class="detail-stat-box">
+                                <div class="detail-stat-val">${player.stats.matchesPlayed}</div>
+                                <div class="detail-stat-label">Partidos</div>
+                            </div>
+                            <div class="detail-stat-box">
+                                <div class="detail-stat-val">${player.stats.minutes}'</div>
+                                <div class="detail-stat-label">Minutos</div>
+                            </div>
+                            <div class="detail-stat-box">
+                                <div class="detail-stat-val" style="color: var(--accent-yellow);">${player.stats.yellowCards}</div>
+                                <div class="detail-stat-label">Amarillas</div>
+                            </div>
+                            <div class="detail-stat-box">
+                                <div class="detail-stat-val" style="color: var(--accent-red);">${player.stats.redCards}</div>
+                                <div class="detail-stat-label">Rojas</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="history-title">⚔️ Historial de Participaciones</div>
+                <div class="history-list">
+                    ${historyHTML}
+                </div>
+            `;
+
+            footer.innerHTML = `
+                <button class="btn btn-danger btn-sm" onclick="removePlayer('${player.id}')">🗑️ Eliminar de la Plantilla</button>
+                <button class="btn btn-secondary btn-sm" onclick="closeDetailModal()">Cerrar</button>
+            `;
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.remove('active');
+        }
+
+        function removePlayer(id) {
+            if (confirm("¿Estás completamente seguro de que deseas eliminar este jugador de la plantilla? Se borrarán sus datos permanentemente de la base de datos.")) {
+                CDXeracoState.deletePlayer(id);
+                closeDetailModal();
+                renderSquad();
+            }
+        }
+
+        // 4. RENDERIZAR EQUIPACIONES (DISEÑADOR VISUAL)
+        function renderKits() {
+            const state = CDXeracoState.getAppState();
+            const container = document.getElementById('kits-customizer-container');
+            container.innerHTML = '';
+
+            const kitTitles = {
+                home: 'Equipación Local (Home)',
+                away: 'Equipación Visitante (Away)',
+                goalkeeper: 'Portería (Goalkeeper)'
+            };
+
+            for (let kitKey in state.kits) {
+                const kit = state.kits[kitKey];
+                const card = document.createElement('div');
+                card.className = 'glass-card kit-card';
+                
+                const jerseySVG = CDXeracoState.generateJerseySVG(kitKey, '10', 'CDX', 120);
+
+                card.innerHTML = `
+                    <h3 class="kit-title">${kitTitles[kitKey]}</h3>
+                    <div class="jersey-canvas">
+                        ${jerseySVG}
+                    </div>
+                    
+                    <form class="kit-customizer-form" onsubmit="saveKit('${kitKey}', event)">
+                        <div class="form-group">
+                            <label class="form-label" style="font-size:0.7rem">Diseño / Patrón</label>
+                            <select class="form-input" id="kit-${kitKey}-pattern" onchange="livePreviewKit('${kitKey}')" style="background-color: var(--bg-darker); padding: 0.5rem; font-size: 0.85rem;">
+                                <option value="solid" ${kit.pattern === 'solid' ? 'selected' : ''}>Sólido Liso</option>
+                                <option value="stripes" ${kit.pattern === 'stripes' ? 'selected' : ''}>Rayas Verticales</option>
+                                <option value="hoops" ${kit.pattern === 'hoops' ? 'selected' : ''}>Rayas Horizontales</option>
+                            </select>
+                        </div>
+                        
+                        <div class="color-pickers-row">
+                            <div class="color-picker-input-wrapper">
+                                Principal
+                                <input type="color" id="kit-${kitKey}-primary" class="color-input" value="${kit.primary}" oninput="livePreviewKit('${kitKey}')">
+                            </div>
+                            <div class="color-picker-input-wrapper">
+                                Detalles
+                                <input type="color" id="kit-${kitKey}-secondary" class="color-input" value="${kit.secondary}" oninput="livePreviewKit('${kitKey}')">
+                            </div>
+                            <div class="color-picker-input-wrapper">
+                                Números
+                                <input type="color" id="kit-${kitKey}-numbers" class="color-input" value="${kit.numbers}" oninput="livePreviewKit('${kitKey}')">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-sm mt-2" style="width: 100%;">💾 Guardar Cambios</button>
+                    </form>
+                `;
+
+                container.appendChild(card);
+            }
+        }
+
+        // Live preview al mover color pickers
+        function livePreviewKit(kitKey) {
+            const primary = document.getElementById(`kit-${kitKey}-primary`).value;
+            const secondary = document.getElementById(`kit-${kitKey}-secondary`).value;
+            const numbers = document.getElementById(`kit-${kitKey}-numbers`).value;
+            const pattern = document.getElementById(`kit-${kitKey}-pattern`).value;
+
+            // Cambiar temporalmente el estado local para renderizar el SVG sin persistir aún
+            const state = CDXeracoState.getAppState();
+            const originalKit = { ...state.kits[kitKey] };
+            
+            state.kits[kitKey] = { primary, secondary, numbers, pattern };
+            CDXeracoState.saveAppState(state); // Persiste y recarga
+
+            // Volver a renderizar la sección de equipación para actualizar
+            renderKits();
+        }
+
+        function saveKit(kitKey, event) {
+            event.preventDefault();
+            const primary = document.getElementById(`kit-${kitKey}-primary`).value;
+            const secondary = document.getElementById(`kit-${kitKey}-secondary`).value;
+            const numbers = document.getElementById(`kit-${kitKey}-numbers`).value;
+            const pattern = document.getElementById(`kit-${kitKey}-pattern`).value;
+
+            const updated = CDXeracoState.updateKitColors(kitKey, {
+                primary,
+                secondary,
+                numbers,
+                pattern
+            });
+
+            if (updated) {
+                alert("¡Equipación guardada con éxito!");
+            }
+        }
+    </script>
+</body>
+</html>

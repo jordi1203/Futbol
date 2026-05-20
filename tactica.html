@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CD Xeraco - Pizarra Táctica</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon" style="font-size: 1.5rem;">⚽</div>
+                <div>
+                    <div class="logo-text">CD XERACO</div>
+                    <div class="logo-sub">DELEGADO</div>
+                </div>
+            </div>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="index.html">
+                    <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span class="nav-label">Dashboard</span>
+                </a></li>
+                <li class="nav-item"><a href="plantilla.html">
+                    <svg viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    <span class="nav-label">Plantilla</span>
+                </a></li>
+                <li class="nav-item active"><a href="tactica.html">
+                    <svg viewBox="0 0 24 24"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                    <span class="nav-label">Táctica</span>
+                </a></li>
+                <li class="nav-item"><a href="partido.html">
+                    <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="nav-label">Partido</span>
+                </a></li>
+                <li class="nav-item"><a href="rankings.html">
+                    <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                    <span class="nav-label">Rankings</span>
+                </a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="backup-btn" onclick="CDXeracoState.exportData()">
+                    📁 <span class="backup-btn-text">Exportar Copia</span>
+                </button>
+                <button class="backup-btn" onclick="document.getElementById('import-file').click()">
+                    📥 <span class="backup-btn-text">Importar Copia</span>
+                </button>
+                <input type="file" id="import-file" style="display:none" accept=".json" onchange="importBackup(event)">
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Pizarra Táctica</h1>
+                    <p class="page-subtitle">Diseña el 11 inicial, selecciona formaciones o crea una totalmente personalizada</p>
+                </div>
+            </div>
+
+            <!-- INSTRUCTIONS BAR FOR DRAGGING -->
+            <div class="tactics-instructions-bar" id="drag-instructions" style="display:none;">
+                <span>⚙️ <b>Modo Editor Activo</b>: Arrastra y suelta las camisetas de los jugadores por todo el campo de fútbol para posicionarlos a tu gusto. Cuando termines, haz clic en Guardar.</span>
+            </div>
+
+            <div class="tactics-layout">
+                <!-- FOOTBALL PITCH DISPLAY -->
+                <div class="pitch-container" id="football-pitch">
+                    <!-- Marcado del campo -->
+                    <div class="pitch-half-line"></div>
+                    <div class="pitch-center-circle"></div>
+                    <div class="pitch-center-spot"></div>
+                    <div class="pitch-penalty-area-top"></div>
+                    <div class="pitch-penalty-area-bottom"></div>
+                    <div class="pitch-goal-area-top"></div>
+                    <div class="pitch-goal-area-bottom"></div>
+
+                    <!-- Nodos de jugadores renderizados dinámicamente -->
+                    <div id="player-nodes-layer"></div>
+                </div>
+
+                <!-- SIDEBAR CONTROLS -->
+                <div class="tactics-control-panel">
+                    <!-- SISTEMA DE FORMACIÓN -->
+                    <div class="glass-card">
+                        <div class="tactics-selector-group">
+                            <label class="form-label">Alineación Táctica</label>
+                            <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem;">
+                                <select id="formation-select" class="form-input" onchange="changeFormation()" style="background-color: var(--bg-darker); flex: 1;">
+                                    <!-- Cargar formaciones dinámicamente -->
+                                </select>
+                                <button class="btn btn-danger btn-sm" id="delete-custom-formation-btn" onclick="removeCurrentFormation()" style="display:none; padding: 0.5rem;" title="Eliminar formación personalizada">🗑️</button>
+                            </div>
+                            
+                            <!-- BOTONES DE CREACIÓN -->
+                            <div style="display: grid; grid-template-columns: 1fr; gap: 0.5rem;" id="tactics-action-buttons">
+                                <button class="btn btn-primary btn-sm" onclick="startCustomFormationMode()">📐 Nueva Formación</button>
+                            </div>
+                            <div style="display: none; grid-template-columns: 1fr 1fr; gap: 0.5rem;" id="tactics-save-buttons">
+                                <button class="btn btn-danger btn-sm" onclick="cancelCustomFormationMode()">Cancelar</button>
+                                <button class="btn btn-primary btn-sm" onclick="saveCustomFormation()">💾 Guardar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SELECCIONADOR DE JUGADORES (BENCH POOL) -->
+                    <div class="glass-card bench-pool-container">
+                        <h3 class="bench-pool-title" id="bench-title">Convocatoria y Suplentes</h3>
+                        <p class="page-subtitle" style="font-size: 0.75rem; margin-top: -0.25rem; margin-bottom: 0.5rem;">Haz clic en un jugador titular (en el campo) y luego selecciona un reemplazo de la lista de abajo para asignarlo.</p>
+                        <div class="bench-pool-list" id="bench-pool">
+                            <!-- Renderizado dinámico -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: NOMBRAR NUEVA FORMACIÓN -->
+    <div class="modal-overlay" id="name-formation-modal">
+        <div class="modal-container" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 class="modal-title">📐 Nueva Formación Táctica</h3>
+                <button class="modal-close" onclick="closeNameModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="name-formation-form" onsubmit="confirmNewFormationName(event)">
+                    <div class="form-group">
+                        <label class="form-label">Nombre de la Formación</label>
+                        <input type="text" id="formation-custom-name" class="form-input" placeholder="Ej. 3-4-3 Xeraco" required>
+                        <span class="page-subtitle" style="font-size: 0.7rem; margin-top: 0.25rem; display: block;">Una vez creada, podrás arrastrar a los jugadores por el campo para acomodarlos.</span>
+                    </div>
+                    <div class="modal-footer" style="padding: 1rem 0 0 0; border: none;">
+                        <button type="button" class="btn btn-secondary" onclick="closeNameModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Crear</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="state.js"></script>
+    <script>
+        let selectedSpotId = null; // Spot de formación titular seleccionado (0 a 10)
+        let isEditingFormation = false; // Indica si estamos arrastrando para guardar posiciones
+        let customFormationCoordinates = []; // Para almacenar las coordenadas arrastradas
+        let customFormationName = '';
+        
+        // Elementos de arrastre
+        let activeDragNode = null;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let dragStartLeft = 0;
+        let dragStartTop = 0;
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const success = CDXeracoState.importData(e.target.result);
+                    if (success) {
+                        alert("¡Copia de seguridad importada con éxito!");
+                        window.location.reload();
+                    } else {
+                        alert("Error al importar la copia. Verifica el formato del archivo.");
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFormationsDropdown();
+            renderPitchAndBench();
+            
+            // Configurar manejadores globales para arrastre (Drag & Drop)
+            document.addEventListener('mousemove', onDragMove);
+            document.addEventListener('mouseup', onDragEnd);
+            document.addEventListener('touchmove', onDragMove, { passive: false });
+            document.addEventListener('touchend', onDragEnd);
+
+            window.addEventListener('storage_state_changed', () => {
+                loadFormationsDropdown();
+                renderPitchAndBench();
+            });
+        });
+
+        // 1. CARGAR SELECTOR DE FORMACIONES
+        function loadFormationsDropdown() {
+            const state = CDXeracoState.getAppState();
+            const select = document.getElementById('formation-select');
+            const currentSel = select.value || state.activeFormation;
+            
+            select.innerHTML = '';
+            
+            // Cargar estándar y personalizadas
+            for (let formName in state.formations) {
+                const opt = document.createElement('option');
+                opt.value = formName;
+                opt.innerText = formName;
+                if (formName === currentSel) opt.selected = true;
+                select.appendChild(opt);
+            }
+
+            // Mostrar u ocultar botón de eliminar formación personalizada
+            const deleteBtn = document.getElementById('delete-custom-formation-btn');
+            if (['4-4-2', '4-3-3', '3-5-2', '4-2-3-1'].includes(select.value)) {
+                deleteBtn.style.display = 'none';
+            } else {
+                deleteBtn.style.display = 'block';
+            }
+        }
+
+        // 2. RENDERIZAR CAMPO DE JUEGO Y SUPLENTES
+        function renderPitchAndBench() {
+            const state = CDXeracoState.getAppState();
+            const pitch = document.getElementById('player-nodes-layer');
+            pitch.innerHTML = '';
+
+            const formation = state.formations[state.activeFormation] || state.formations['4-4-2'];
+            const lineup = state.activeLineup;
+
+            // Renderizar los 11 titulares
+            formation.forEach(spot => {
+                const playerId = lineup.positions[spot.id];
+                const player = state.players.find(p => p.id === playerId);
+                
+                const node = document.createElement('div');
+                node.className = `tactic-player-node ${selectedSpotId === spot.id ? 'active-spot' : ''}`;
+                node.style.left = `${spot.x}%`;
+                node.style.top = `${spot.y}%`;
+                node.dataset.spotId = spot.id;
+
+                // Eventos de arrastre e interacción
+                node.addEventListener('mousedown', (e) => onDragStart(node, e));
+                node.addEventListener('touchstart', (e) => onDragStart(node, e), { passive: false });
+                node.addEventListener('click', () => selectSpot(spot.id));
+
+                const jerseyKit = (spot.pos === 'Portero') ? 'goalkeeper' : 'home';
+                const jerseyName = player ? player.nickname : spot.role;
+                const jerseyNumber = player ? player.number.toString() : '';
+                
+                const jerseySVG = CDXeracoState.generateJerseySVG(jerseyKit, jerseyNumber, jerseyName, 52);
+                
+                node.innerHTML = `
+                    <div class="tactic-role-badge">${spot.role}</div>
+                    <div class="tactic-jersey-container">
+                        ${jerseySVG}
+                    </div>
+                    <div class="tactic-player-tag">${player ? player.nickname : 'Sin Asignar'}</div>
+                `;
+                
+                pitch.appendChild(node);
+            });
+
+            // RENDERIZAR SUPLENTES / CONVOCATORIA (BENCH POOL)
+            const benchList = document.getElementById('bench-pool');
+            benchList.innerHTML = '';
+
+            // Jugadores asignados a la banca
+            state.players.forEach(player => {
+                // Verificar si ya es titular
+                let isStarter = false;
+                for (let posId in lineup.positions) {
+                    if (lineup.positions[posId] === player.id) {
+                        isStarter = true;
+                        break;
+                    }
+                }
+
+                const item = document.createElement('div');
+                item.className = `bench-pool-item ${isStarter ? 'selected' : ''}`;
+                item.onclick = () => assignPlayerToSelectedSpot(player.id, isStarter);
+
+                item.innerHTML = `
+                    <div class="bench-item-dorsal">${player.number}</div>
+                    <div class="bench-item-info">
+                        <div class="bench-item-name">${player.nickname} ${isStarter ? '<span style="color:var(--text-muted); font-size:0.7rem">(Titular)</span>' : ''}</div>
+                        <div class="bench-item-pos">${player.position}</div>
+                    </div>
+                `;
+                benchList.appendChild(item);
+            });
+            
+            document.getElementById('bench-title').innerText = selectedSpotId !== null 
+                ? `Asignar a Posición ${formation.find(s=>s.id === selectedSpotId).role}`
+                : "Convocatoria y Suplentes";
+        }
+
+        // 3. INTERACCIONES DE SELECCIÓN
+        function selectSpot(spotId) {
+            if (isEditingFormation) return; // En modo editor de formación no seleccionamos spots de alineación
+            selectedSpotId = selectedSpotId === spotId ? null : spotId;
+            renderPitchAndBench();
+        }
+
+        function assignPlayerToSelectedSpot(playerId, isAlreadyStarter) {
+            if (selectedSpotId === null) {
+                alert("Por favor, selecciona primero una posición táctica en el campo de juego (círculo) a la cual quieras asignar el jugador.");
+                return;
+            }
+
+            const state = CDXeracoState.getAppState();
+            
+            if (isAlreadyStarter) {
+                // Si ya es titular, hacer un intercambio de posiciones
+                let oldSpotId = null;
+                for (let posId in state.activeLineup.positions) {
+                    if (state.activeLineup.positions[posId] === playerId) {
+                        oldSpotId = parseInt(posId);
+                        break;
+                    }
+                }
+
+                const currentPlayerAtSelectedSpot = state.activeLineup.positions[selectedSpotId];
+                state.activeLineup.positions[selectedSpotId] = playerId;
+                state.activeLineup.positions[oldSpotId] = currentPlayerAtSelectedSpot;
+            } else {
+                // Si es suplente, quitar de banca y poner en titular.
+                // El jugador anterior del spot seleccionado pasa a la banca.
+                const previousPlayerId = state.activeLineup.positions[selectedSpotId];
+                
+                state.activeLineup.positions[selectedSpotId] = playerId;
+                
+                // Remover el nuevo titular de la banca
+                state.activeLineup.bench = state.activeLineup.bench.filter(id => id !== playerId);
+                
+                // Si había un titular anterior, mandarlo a la banca
+                if (previousPlayerId) {
+                    state.activeLineup.bench.push(previousPlayerId);
+                }
+            }
+
+            selectedSpotId = null;
+            CDXeracoState.saveAppState(state);
+            renderPitchAndBench();
+        }
+
+        // 4. SISTEMA DE CAMBIO DE FORMACIÓN
+        function changeFormation() {
+            const select = document.getElementById('formation-select');
+            const state = CDXeracoState.getAppState();
+            state.activeFormation = select.value;
+            selectedSpotId = null;
+            CDXeracoState.saveAppState(state);
+            
+            // Actualizar botones de borrar
+            const deleteBtn = document.getElementById('delete-custom-formation-btn');
+            if (['4-4-2', '4-3-3', '3-5-2', '4-2-3-1'].includes(select.value)) {
+                deleteBtn.style.display = 'none';
+            } else {
+                deleteBtn.style.display = 'block';
+            }
+
+            renderPitchAndBench();
+        }
+
+        function removeCurrentFormation() {
+            const select = document.getElementById('formation-select');
+            const name = select.value;
+            if (confirm(`¿Quieres eliminar la formación personalizada "${name}"?`)) {
+                CDXeracoState.deleteFormation(name);
+                loadFormationsDropdown();
+                renderPitchAndBench();
+            }
+        }
+
+        // 5. CREADOR DE NUEVA FORMACIÓN (DRAG & DROP)
+        function startCustomFormationMode() {
+            document.getElementById('name-formation-modal').classList.add('active');
+            document.getElementById('formation-custom-name').value = '';
+        }
+
+        function closeNameModal() {
+            document.getElementById('name-formation-modal').classList.remove('active');
+        }
+
+        function confirmNewFormationName(event) {
+            event.preventDefault();
+            customFormationName = document.getElementById('formation-custom-name').value;
+            closeNameModal();
+
+            // Activar modo edición
+            isEditingFormation = true;
+            selectedSpotId = null;
+            
+            document.getElementById('drag-instructions').style.display = 'flex';
+            document.getElementById('tactics-action-buttons').style.display = 'none';
+            document.getElementById('tactics-save-buttons').style.display = 'grid';
+
+            // Copiar las posiciones de la formación actual como base
+            const state = CDXeracoState.getAppState();
+            const currentForm = state.formations[state.activeFormation] || state.formations['4-4-2'];
+            customFormationCoordinates = JSON.parse(JSON.stringify(currentForm));
+            
+            renderPitchAndBench();
+        }
+
+        function cancelCustomFormationMode() {
+            isEditingFormation = false;
+            document.getElementById('drag-instructions').style.display = 'none';
+            document.getElementById('tactics-action-buttons').style.display = 'grid';
+            document.getElementById('tactics-save-buttons').style.display = 'none';
+            renderPitchAndBench();
+        }
+
+        function saveCustomFormation() {
+            isEditingFormation = false;
+            document.getElementById('drag-instructions').style.display = 'none';
+            document.getElementById('tactics-action-buttons').style.display = 'grid';
+            document.getElementById('tactics-save-buttons').style.display = 'none';
+            
+            CDXeracoState.saveCustomFormation(customFormationName, customFormationCoordinates);
+            
+            loadFormationsDropdown();
+            renderPitchAndBench();
+            alert(`¡Formación "${customFormationName}" guardada y cargada con éxito!`);
+        }
+
+        // Lógica de arrastre
+        function onDragStart(node, event) {
+            if (!isEditingFormation) return;
+            event.preventDefault();
+
+            activeDragNode = node;
+            activeDragNode.classList.add('dragging');
+
+            const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+            const clientY = event.touches ? event.touches[0].clientY : event.clientY;
+
+            dragStartX = clientX;
+            dragStartY = clientY;
+
+            // Obtener el valor actual de left/top del nodo
+            dragStartLeft = parseFloat(node.style.left);
+            dragStartTop = parseFloat(node.style.top);
+        }
+
+        function onDragMove(event) {
+            if (!isEditingFormation || !activeDragNode) return;
+            
+            // Prevenir scroll en dispositivos móviles
+            if (event.touches) event.preventDefault();
+
+            const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+            const clientY = event.touches ? event.touches[0].clientY : event.clientY;
+
+            const pitch = document.getElementById('football-pitch');
+            const pitchRect = pitch.getBoundingClientRect();
+
+            // Calcular diferencia en px y convertir a %
+            const dx = ((clientX - dragStartX) / pitchRect.width) * 100;
+            const dy = ((clientY - dragStartY) / pitchRect.height) * 100;
+
+            let newLeft = dragStartLeft + dx;
+            let newTop = dragStartTop + dy;
+
+            // Limitar al campo
+            newLeft = Math.max(5, Math.min(95, newLeft));
+            newTop = Math.max(5, Math.min(95, newTop));
+
+            activeDragNode.style.left = `${newLeft}%`;
+            activeDragNode.style.top = `${newTop}%`;
+
+            // Actualizar coordenadas en el arreglo temporal
+            const spotId = parseInt(activeDragNode.dataset.spotId);
+            const spot = customFormationCoordinates.find(s => s.id === spotId);
+            if (spot) {
+                spot.x = Math.round(newLeft * 10) / 10;
+                spot.y = Math.round(newTop * 10) / 10;
+            }
+        }
+
+        function onDragEnd() {
+            if (!isEditingFormation || !activeDragNode) return;
+            activeDragNode.classList.remove('dragging');
+            activeDragNode = null;
+        }
+    </script>
+</body>
+</html>

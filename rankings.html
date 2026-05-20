@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CD Xeraco - Clasificaciones</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon" style="font-size: 1.5rem;">⚽</div>
+                <div>
+                    <div class="logo-text">CD XERACO</div>
+                    <div class="logo-sub">DELEGADO</div>
+                </div>
+            </div>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="index.html">
+                    <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span class="nav-label">Dashboard</span>
+                </a></li>
+                <li class="nav-item"><a href="plantilla.html">
+                    <svg viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    <span class="nav-label">Plantilla</span>
+                </a></li>
+                <li class="nav-item"><a href="tactica.html">
+                    <svg viewBox="0 0 24 24"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                    <span class="nav-label">Táctica</span>
+                </a></li>
+                <li class="nav-item"><a href="partido.html">
+                    <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="nav-label">Partido</span>
+                </a></li>
+                <li class="nav-item active"><a href="rankings.html">
+                    <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                    <span class="nav-label">Rankings</span>
+                </a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="backup-btn" onclick="CDXeracoState.exportData()">
+                    📁 <span class="backup-btn-text">Exportar Copia</span>
+                </button>
+                <button class="backup-btn" onclick="document.getElementById('import-file').click()">
+                    📥 <span class="backup-btn-text">Importar Copia</span>
+                </button>
+                <input type="file" id="import-file" style="display:none" accept=".json" onchange="importBackup(event)">
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Rankings y Cuadro de Honor</h1>
+                    <p class="page-subtitle">Estadísticas consolidadas de la temporada de todos los jugadores</p>
+                </div>
+            </div>
+
+            <!-- CUADRO DE RANKINGS GRIDS -->
+            <div class="rankings-grid">
+                
+                <!-- 1. PICHICHI (GOLES) -->
+                <div class="glass-card ranking-card goals">
+                    <div class="ranking-header">
+                        <h2 class="ranking-title">⚽ Máximos Goleadores (Pichichi)</h2>
+                    </div>
+                    <table class="ranking-table" id="ranking-goals-table">
+                        <!-- Cargado dinámicamente -->
+                    </table>
+                </div>
+
+                <!-- 2. PLAYMAKERS (ASISTENCIAS) -->
+                <div class="glass-card ranking-card assists">
+                    <div class="ranking-header">
+                        <h2 class="ranking-title">👟 Líderes en Asistencias</h2>
+                    </div>
+                    <table class="ranking-table" id="ranking-assists-table">
+                        <!-- Cargado dinámicamente -->
+                    </table>
+                </div>
+
+                <!-- 3. MARATONIANOS (MINUTOS JUGADOS) -->
+                <div class="glass-card ranking-card">
+                    <div class="ranking-header">
+                        <h2 class="ranking-title">⏱️ Maratonianos (Minutos en Cancha)</h2>
+                    </div>
+                    <table class="ranking-table" id="ranking-minutes-table">
+                        <!-- Cargado dinámicamente -->
+                    </table>
+                </div>
+
+                <!-- 4. DISCIPLINA (TARJETAS AMARILLAS / ROJAS) -->
+                <div class="glass-card ranking-card discipline">
+                    <div class="ranking-header">
+                        <h2 class="ranking-title">🟨 Tabla de Disciplina (Sanciones)</h2>
+                    </div>
+                    <table class="ranking-table" id="ranking-cards-table">
+                        <!-- Cargado dinámicamente -->
+                    </table>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL DETALLE REUTILIZADO -->
+    <div class="modal-overlay" id="detail-modal">
+        <div class="modal-container" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="detail-title">Ficha de Jugador</h3>
+                <button class="modal-close" onclick="closeDetailModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="detail-modal-body">
+                <!-- Cargar dinámicamente -->
+            </div>
+            <div class="modal-footer" id="detail-modal-footer">
+                <!-- Botón de cerrar -->
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="state.js"></script>
+    <script>
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const success = CDXeracoState.importData(e.target.result);
+                    if (success) {
+                        alert("¡Copia de seguridad importada con éxito!");
+                        window.location.reload();
+                    } else {
+                        alert("Error al importar la copia. Verifica el formato del archivo.");
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAllRankings();
+            
+            window.addEventListener('storage_state_changed', () => {
+                renderAllRankings();
+            });
+        });
+
+        function renderAllRankings() {
+            const state = CDXeracoState.getAppState();
+            const players = state.players;
+
+            if (players.length === 0) {
+                const emptyHTML = `<tr><td class="empty-state-text">No hay jugadores registrados para calcular rankings.</td></tr>`;
+                document.getElementById('ranking-goals-table').innerHTML = emptyHTML;
+                document.getElementById('ranking-assists-table').innerHTML = emptyHTML;
+                document.getElementById('ranking-minutes-table').innerHTML = emptyHTML;
+                document.getElementById('ranking-cards-table').innerHTML = emptyHTML;
+                return;
+            }
+
+            // 1. ANOTADORES (Pichichi)
+            const goalsSorted = [...players].sort((a,b) => b.stats.goals - a.stats.goals);
+            const maxGoals = goalsSorted[0].stats.goals || 1;
+            renderStandardRankingTable('ranking-goals-table', goalsSorted, 'goals', maxGoals, 'goles');
+
+            // 2. ASISTENTES
+            const assistsSorted = [...players].sort((a,b) => b.stats.assists - a.stats.assists);
+            const maxAssists = assistsSorted[0].stats.assists || 1;
+            renderStandardRankingTable('ranking-assists-table', assistsSorted, 'assists', maxAssists, 'asistencias');
+
+            // 3. MARATONIANOS (Minutos)
+            const minutesSorted = [...players].sort((a,b) => b.stats.minutes - a.stats.minutes);
+            const maxMinutes = minutesSorted[0].stats.minutes || 1;
+            renderStandardRankingTable('ranking-minutes-table', minutesSorted, 'minutes', maxMinutes, 'minutos');
+
+            // 4. DISCIPLINA (Tarjetas Rojas primero, luego Amarillas)
+            const cardsSorted = [...players].sort((a,b) => {
+                if (b.stats.redCards !== a.stats.redCards) {
+                    return b.stats.redCards - a.stats.redCards;
+                }
+                return b.stats.yellowCards - a.stats.yellowCards;
+            });
+            renderDisciplineRankingTable('ranking-cards-table', cardsSorted);
+        }
+
+        // Renderizador Genérico
+        function renderStandardRankingTable(elementId, sortedPlayers, statKey, maxVal, unitLabel) {
+            const table = document.getElementById(elementId);
+            table.innerHTML = '';
+
+            // Mostrar top 10 o todos
+            const topPlayers = sortedPlayers.slice(0, 10);
+
+            topPlayers.forEach((player, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'ranking-tr';
+                tr.onclick = () => openPlayerDetails(player.id);
+                tr.style.cursor = 'pointer';
+
+                const posNum = index + 1;
+                let posClass = `ranking-pos pos-${posNum}`;
+                let posVal = posNum;
+                
+                // Medallero para top 3
+                if (posNum === 1) posVal = '🥇';
+                else if (posNum === 2) posVal = '🥈';
+                else if (posNum === 3) posVal = '🥉';
+
+                const statVal = player.stats[statKey];
+                const pct = (statVal / maxVal) * 100;
+
+                tr.innerHTML = `
+                    <td class="${posClass}">${posVal}</td>
+                    <td class="ranking-player-cell">
+                        <span class="ranking-player-dorsal">${player.number}</span>
+                        <div>
+                            <div class="ranking-player-name">${player.nickname}</div>
+                            <div class="ranking-player-pos">${player.position}</div>
+                        </div>
+                    </td>
+                    <td style="width: 150px; padding-right: 1.5rem;">
+                        <div class="ranking-score-cell">${statVal} <span style="font-size:0.7rem; color:var(--text-muted); font-weight:normal;">${unitLabel}</span></div>
+                        <div class="ranking-bar-wrapper">
+                            <div class="ranking-bar" style="width: ${pct}%"></div>
+                        </div>
+                    </td>
+                `;
+                table.appendChild(tr);
+            });
+        }
+
+        // Renderizador de Disciplina (Sanciones)
+        function renderDisciplineRankingTable(elementId, sortedPlayers) {
+            const table = document.getElementById(elementId);
+            table.innerHTML = '';
+
+            const topPlayers = sortedPlayers.slice(0, 10);
+
+            topPlayers.forEach((player, index) => {
+                // Solo mostrar si tienen al menos 1 tarjeta
+                if (player.stats.yellowCards === 0 && player.stats.redCards === 0) return;
+
+                const tr = document.createElement('tr');
+                tr.className = 'ranking-tr';
+                tr.onclick = () => openPlayerDetails(player.id);
+                tr.style.cursor = 'pointer';
+
+                const posNum = index + 1;
+                let posVal = posNum;
+                if (posNum === 1) posVal = '💀'; // Líder de tarjetas!
+
+                tr.innerHTML = `
+                    <td class="ranking-pos">${posVal}</td>
+                    <td class="ranking-player-cell">
+                        <span class="ranking-player-dorsal">${player.number}</span>
+                        <div>
+                            <div class="ranking-player-name">${player.nickname}</div>
+                            <div class="ranking-player-pos">${player.position}</div>
+                        </div>
+                    </td>
+                    <td style="width: 120px; text-align: right; font-weight:800; font-family:var(--font-heading); display:flex; justify-content:flex-end; gap:0.75rem; padding-right: 1rem;">
+                        <div style="background-color:rgba(245, 158, 11, 0.15); color:var(--accent-yellow); padding:0.2rem 0.5rem; border-radius:6px; border:1px solid rgba(245, 158, 11, 0.25);">🟨 ${player.stats.yellowCards}</div>
+                        <div style="background-color:rgba(239, 68, 68, 0.15); color:var(--accent-red); padding:0.2rem 0.5rem; border-radius:6px; border:1px solid rgba(239, 68, 68, 0.25);">🟥 ${player.stats.redCards}</div>
+                    </td>
+                `;
+                table.appendChild(tr);
+            });
+
+            if (table.innerHTML === '') {
+                table.innerHTML = `<tr><td class="empty-state-text">¡Increíble! El equipo aún no ha recibido tarjetas de amonestación. 😇</td></tr>`;
+            }
+        }
+
+        // SISTEMA POPUP DETALLES JUGADOR (Mismo que plantilla pero simplificado y read-only)
+        function openPlayerDetails(id) {
+            const state = CDXeracoState.getAppState();
+            const player = state.players.find(p => p.id === id);
+            if (!player) return;
+
+            document.getElementById('detail-modal').classList.add('active');
+            document.getElementById('detail-title').innerText = `${player.name} (${player.number})`;
+
+            const body = document.getElementById('detail-modal-body');
+            const footer = document.getElementById('detail-modal-footer');
+            
+            const initial = player.nickname.charAt(0);
+            let photoHTML = `<div class="player-avatar-placeholder" style="font-size: 4rem;">${initial}</div>`;
+            if (player.photo) {
+                photoHTML = `<img src="${player.photo}" class="detail-avatar" alt="${player.name}">`;
+            }
+
+            let historyHTML = '';
+            if (player.matchesHistory.length === 0) {
+                historyHTML = `<div class="empty-state-text">No ha disputado partidos oficiales esta temporada.</div>`;
+            } else {
+                player.matchesHistory.forEach(hist => {
+                    const formattedDate = new Date(hist.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+                    let eventsInGame = [];
+                    if (hist.goals > 0) eventsInGame.push(`⚽ ${hist.goals}`);
+                    if (hist.assists > 0) eventsInGame.push(`👟 ${hist.assists}`);
+                    if (hist.yellowCards > 0) eventsInGame.push(`🟨`);
+                    if (hist.redCards > 0) eventsInGame.push(`🟥`);
+
+                    const eventsStr = eventsInGame.length > 0 ? `(${eventsInGame.join(', ')})` : '';
+
+                    historyHTML += `
+                        <div class="history-item">
+                            <div>
+                                <span style="font-weight:700;">Xeraco ${hist.goalsXeraco}-${hist.goalsOpponent} ${hist.opponent}</span>
+                                <span class="page-subtitle" style="font-size:0.75rem; margin-left:0.5rem;">${formattedDate}</span>
+                            </div>
+                            <div style="font-weight:600;">
+                                ${hist.minutesPlayed}' ${eventsStr}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            body.innerHTML = `
+                <div class="detail-grid">
+                    <div class="detail-avatar-wrapper">
+                        ${photoHTML}
+                    </div>
+                    <div>
+                        <div style="margin-bottom:0.75rem;">
+                            <span class="player-card-position ${player.position}" style="font-size:0.85rem; font-weight:800;">${player.position.toUpperCase()}</span>
+                            <h2 style="font-family:var(--font-heading); font-weight:700; font-size:1.6rem; color:var(--text-white); margin-top:0.25rem;">${player.name}</h2>
+                            <p class="page-subtitle">Apodo: <b>${player.nickname}</b> | Dorsal: <b>${player.number}</b></p>
+                        </div>
+                        <div class="detail-stats-grid">
+                            <div class="detail-stat-box">
+                                <div class="detail-stat-val" style="color: var(--accent-green);">${player.stats.goals}</div>
+                                <div class="detail-stat-label">Goles</div>
+                            </div>
+                            <div class="detail-stat-box">
+                                <div class="detail-stat-val" style="color: var(--accent-blue);">${player.stats.assists}</div>
+                                <div class="detail-stat-label">Asist</div>
+                            </div>
+                            <div class="detail-stat-box">
+                                <div class="detail-stat-val">${player.stats.matchesPlayed}</div>
+                                <div class="detail-stat-label">Partidos</div>
+                            </div>
+                            <div class="detail-stat-box">
+                                <div class="detail-stat-val">${player.stats.minutes}'</div>
+                                <div class="detail-stat-label">Minutos</div>
+                            </div>
+                            <div class="detail-stat-box">
+                                <div class="detail-stat-val" style="color: var(--accent-yellow);">${player.stats.yellowCards}</div>
+                                <div class="detail-stat-label">Amarillas</div>
+                            </div>
+                            <div class="detail-stat-box">
+                                <div class="detail-stat-val" style="color: var(--accent-red);">${player.stats.redCards}</div>
+                                <div class="detail-stat-label">Rojas</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="history-title">⚔️ Historial de Participaciones</div>
+                <div class="history-list">
+                    ${historyHTML}
+                </div>
+            `;
+
+            footer.innerHTML = `
+                <button class="btn btn-secondary btn-sm" onclick="closeDetailModal()">Cerrar</button>
+            `;
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
